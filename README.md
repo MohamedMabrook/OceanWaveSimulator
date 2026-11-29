@@ -6,7 +6,7 @@ Poojith Sureshkumar, Anh Huy Dao, Mohamed Ibrahim
 A real-time ocean in C++ / OpenGL 4.1. Three wave models (sine sum, Gerstner,
 FFT/Tessendorf), Fresnel water shading with sky reflections and sun glint, a
 procedural cube-map sky with a day/night cycle, foam, horizon fog and floating
-buoys. Everything can be changed live from the side panel.
+buoys. The main settings can be changed live from the Controls window.
 
 ![sunset](docs/02_gerstner_sunset.png)
 
@@ -74,10 +74,9 @@ program says it cannot find shaders, run it from the project root.
 | F12 | Save a screenshot to `screenshots/` |
 | Esc | Quit |
 
-The panel on the left has the rest: wind speed and direction, wave height,
-steepness, wave count, FFT resolution and patch size, water colours, glint,
-foam, time of day, day/night cycle, clouds, fog, exposure, buoys, grid
-resolution, and debug views (normals, Fresnel term, foam mask).
+The Controls window has the wave type, wave height, wind speed and direction,
+steepness / choppiness, number of waves, wave speed, time of day, day/night
+cycle, foam, fog, buoys and wireframe.
 
 ## Command-line options
 

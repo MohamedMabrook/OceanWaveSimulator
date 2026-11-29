@@ -86,9 +86,10 @@ sun along a tilted arc; at night the moon becomes the light source.
 * Free-look camera (right mouse + WASD/QE) with `lookAt` view and perspective
   projection matrices. It is kept above the water by sampling the surface
   height on the CPU (a few fixed-point steps undo the horizontal displacement).
-* Dear ImGui side panel with every wave, water, sky and render parameter,
-  presets (calm / moderate / storm), a frame-time graph, debug views and
-  screenshots.
+* Dear ImGui "Controls" window for the wave type, wave height, wind speed and
+  direction, steepness, number of waves, wave speed, time of day, foam, fog,
+  buoys and wireframe. Debug views (normals, Fresnel, foam mask) are available
+  from the command line (`--view 1/2/3`).
 * Floating buoys built with a lathe (a revolved 2D profile). Each one is tied
   to a water particle and follows its orbit using the CPU copy of the wave
   functions; height and tilt are eased so they feel heavy. Their lamps flash at
@@ -148,7 +149,7 @@ Measured on an RTX 5070 at 1600 × 900, 4× MSAA, vsync off, 768² grid:
 | 2. Gerstner waves with computed normals | Done — analytic, per pixel |
 | 3. Fresnel, sky reflection, specular | Done |
 | 4. Free-look camera | Done |
-| 5. UI panel for wave parameters | Done, plus lighting/sky/render settings |
+| 5. UI panel for wave parameters | Done |
 | Stretch: foam on crests | Done (Jacobian-based, both Gerstner and FFT) |
 | Stretch: day/night cycle | Done (sun, moon, stars, lighting) |
 | Stretch: floating object | Done (buoys) |

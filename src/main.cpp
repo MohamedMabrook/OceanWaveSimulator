@@ -87,9 +87,7 @@ struct Settings {
 };
 
 const int kFftSizes[] = {64, 128, 256};
-const char* kFftNames[] = {"64 x 64", "128 x 128", "256 x 256"};
 const int kGridSizes[] = {512, 768, 1024};
-const char* kGridNames[] = {"512 x 512", "768 x 768", "1024 x 1024"};
 
 void applyPreset(Settings& s, int preset)
 {
@@ -154,76 +152,6 @@ void parseArgs(int argc, char** argv, Settings& s, Options& o)
 }
 
 // ---------------------------------------------------------------------------
-// UI look: flat, dark, one warm accent colour
-// ---------------------------------------------------------------------------
-void setupStyle(ImGuiIO& io)
-{
-    const char* fonts[] = {"C:/Windows/Fonts/segoeui.ttf", "/System/Library/Fonts/SFNS.ttf",
-                           "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"};
-    for (const char* f : fonts) {
-        if (fs::exists(f)) {
-            io.Fonts->AddFontFromFileTTF(f, 16.0f);
-            break;
-        }
-    }
-
-    ImGuiStyle& s = ImGui::GetStyle();
-    s.WindowRounding = 0.0f;
-    s.ChildRounding = 0.0f;
-    s.FrameRounding = 2.0f;
-    s.GrabRounding = 2.0f;
-    s.PopupRounding = 0.0f;
-    s.ScrollbarRounding = 0.0f;
-    s.TabRounding = 0.0f;
-    s.WindowBorderSize = 1.0f;
-    s.FrameBorderSize = 0.0f;
-    s.WindowPadding = ImVec2(12, 10);
-    s.FramePadding = ImVec2(6, 3);
-    s.ItemSpacing = ImVec2(8, 5);
-    s.ItemInnerSpacing = ImVec2(6, 4);
-    s.GrabMinSize = 9.0f;
-    s.ScrollbarSize = 10.0f;
-    s.WindowTitleAlign = ImVec2(0.0f, 0.5f);
-    s.SeparatorTextBorderSize = 1.0f;
-    s.SeparatorTextPadding = ImVec2(0.0f, 2.0f);
-
-    const ImVec4 accent(0.89f, 0.64f, 0.31f, 1.0f);
-    const ImVec4 accentDim(0.55f, 0.40f, 0.21f, 1.0f);
-    ImVec4* c = s.Colors;
-    c[ImGuiCol_Text]                 = ImVec4(0.86f, 0.87f, 0.85f, 1.00f);
-    c[ImGuiCol_TextDisabled]         = ImVec4(0.47f, 0.49f, 0.49f, 1.00f);
-    c[ImGuiCol_WindowBg]             = ImVec4(0.070f, 0.078f, 0.085f, 0.94f);
-    c[ImGuiCol_PopupBg]              = ImVec4(0.080f, 0.088f, 0.095f, 0.98f);
-    c[ImGuiCol_Border]               = ImVec4(0.21f, 0.23f, 0.24f, 1.00f);
-    c[ImGuiCol_FrameBg]              = ImVec4(0.135f, 0.150f, 0.160f, 1.00f);
-    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.180f, 0.200f, 0.210f, 1.00f);
-    c[ImGuiCol_FrameBgActive]        = ImVec4(0.210f, 0.230f, 0.240f, 1.00f);
-    c[ImGuiCol_TitleBg]              = ImVec4(0.050f, 0.055f, 0.060f, 1.00f);
-    c[ImGuiCol_TitleBgActive]        = ImVec4(0.050f, 0.055f, 0.060f, 1.00f);
-    c[ImGuiCol_TitleBgCollapsed]     = ImVec4(0.050f, 0.055f, 0.060f, 1.00f);
-    c[ImGuiCol_ScrollbarBg]          = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-    c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.22f, 0.24f, 0.25f, 1.00f);
-    c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.30f, 0.32f, 0.33f, 1.00f);
-    c[ImGuiCol_ScrollbarGrabActive]  = accentDim;
-    c[ImGuiCol_CheckMark]            = accent;
-    c[ImGuiCol_SliderGrab]           = accentDim;
-    c[ImGuiCol_SliderGrabActive]     = accent;
-    c[ImGuiCol_Button]               = ImVec4(0.160f, 0.175f, 0.185f, 1.00f);
-    c[ImGuiCol_ButtonHovered]        = ImVec4(0.230f, 0.250f, 0.260f, 1.00f);
-    c[ImGuiCol_ButtonActive]         = accentDim;
-    c[ImGuiCol_Header]               = ImVec4(0.160f, 0.175f, 0.185f, 1.00f);
-    c[ImGuiCol_HeaderHovered]        = ImVec4(0.210f, 0.230f, 0.240f, 1.00f);
-    c[ImGuiCol_HeaderActive]         = ImVec4(0.250f, 0.270f, 0.280f, 1.00f);
-    c[ImGuiCol_Separator]            = ImVec4(0.21f, 0.23f, 0.24f, 1.00f);
-    c[ImGuiCol_ResizeGrip]           = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-    c[ImGuiCol_ResizeGripHovered]    = accentDim;
-    c[ImGuiCol_ResizeGripActive]     = accent;
-    c[ImGuiCol_PlotLines]            = accent;
-    c[ImGuiCol_PlotHistogram]        = accentDim;
-    c[ImGuiCol_TextSelectedBg]       = ImVec4(0.55f, 0.40f, 0.21f, 0.45f);
-}
-
-// ---------------------------------------------------------------------------
 // The application
 // ---------------------------------------------------------------------------
 struct App {
@@ -243,8 +171,6 @@ struct App {
     double simTime = 0.0;
     double cloudTime = 0.0;
     float fps = 0.0f, frameMs = 0.0f;
-    float frameHistory[120] = {};
-    int frameHistoryPos = 0;
 
     bool looking = false;
     double lastMouseX = 0, lastMouseY = 0;
@@ -252,8 +178,6 @@ struct App {
     bool capturing = false;
     int frameCount = 0;
     double captureStart = 0.0;
-    std::string status;
-    double statusUntil = 0.0;
 
     WaveParams lastWaves{};
     int lastModel = -1;
@@ -261,8 +185,6 @@ struct App {
 
     void message(const std::string& m)
     {
-        status = m;
-        statusUntil = glfwGetTime() + 3.0;
         std::printf("%s\n", m.c_str());
     }
 
@@ -401,117 +323,35 @@ struct App {
 
     void drawUI()
     {
-        const float panelW = 330.0f;
         ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_Once);
-        ImGui::SetNextWindowSize(ImVec2(panelW, ImGui::GetIO().DisplaySize.y - 20), ImGuiCond_Once);
-        ImGui::Begin("Ocean", nullptr, ImGuiWindowFlags_NoCollapse);
-        ImGui::PushItemWidth(-118.0f);
+        ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+        ImGui::Text("FPS: %.0f", fps);
 
-        ImGui::TextDisabled("%.0f fps  %.2f ms  %zu k tris", fps, frameMs, grid.triangleCount() / 1000);
-        ImGui::PlotLines("##frametime", frameHistory, 120, frameHistoryPos, nullptr, 0.0f, 33.0f,
-                         ImVec2(-1, 28));
+        const char* models[] = {"Sine", "Gerstner", "FFT"};
+        ImGui::Combo("Wave type", &s.model, models, 3);
+        ImGui::SliderFloat("Wave height", &s.waves.height, 0.0f, 2.5f);
+        ImGui::SliderFloat("Wind speed", &s.waves.windSpeed, 2.0f, 22.0f);
+        ImGui::SliderFloat("Wind direction", &s.waves.windDir, 0.0f, 360.0f);
+        if (s.model == kGerstner)
+            ImGui::SliderFloat("Steepness", &s.waves.choppiness, 0.0f, 1.0f);
+        if (s.model == kFFT)
+            ImGui::SliderFloat("Choppiness", &s.fftChop, 0.0f, 2.5f);
+        else
+            ImGui::SliderInt("Number of waves", &s.waves.count, 1, kMaxWaves);
+        ImGui::SliderFloat("Wave speed", &s.timeScale, 0.0f, 3.0f);
+        ImGui::Checkbox("Pause", &s.paused);
 
-        ImGui::SeparatorText("Waves");
-        const char* models[] = {"Sine sum", "Gerstner", "FFT (Tessendorf)"};
-        ImGui::Combo("model", &s.model, models, 3);
-        ImGui::TextDisabled("preset");
-        ImGui::SameLine(78);
-        if (ImGui::Button("calm")) applyPreset(s, 0);
-        ImGui::SameLine();
-        if (ImGui::Button("moderate")) applyPreset(s, 1);
-        ImGui::SameLine();
-        if (ImGui::Button("storm")) applyPreset(s, 2);
+        ImGui::Separator();
+        ImGui::SliderFloat("Time of day", &s.timeOfDay, 0.0f, 24.0f);
+        ImGui::Checkbox("Day/night cycle", &s.dayCycle);
+        ImGui::SliderFloat("Foam", &s.foam, 0.0f, 1.5f);
+        ImGui::SliderFloat("Fog", &s.fog, 0.0f, 0.0015f, "%.5f");
+        ImGui::Checkbox("Buoys", &s.buoys);
+        ImGui::Checkbox("Wireframe", &s.wireframe);
 
-        ImGui::SliderFloat("wind speed", &s.waves.windSpeed, 2.0f, 22.0f, "%.1f m/s");
-        ImGui::SliderFloat("wind direction", &s.waves.windDir, 0.0f, 360.0f, "%.0f deg");
-        ImGui::SliderFloat("wave height", &s.waves.height, 0.0f, 2.5f, "x %.2f");
-        if (s.model == kFFT) {
-            ImGui::SliderFloat("choppiness", &s.fftChop, 0.0f, 2.5f, "%.2f");
-            ImGui::Combo("resolution", &s.fftRes, kFftNames, 3);
-            ImGui::SliderFloat("patch size", &s.fftPatch, 50.0f, 1000.0f, "%.0f m");
-            ImGui::TextDisabled("fft %.2f ms cpu   Hs %.2f m   min J %.2f", fft.lastUpdateMs(),
-                                4.0f * fft.rmsHeight(), fft.minJacobian());
-        } else {
-            if (s.model == kGerstner)
-                ImGui::SliderFloat("steepness Q", &s.waves.choppiness, 0.0f, 1.0f, "%.2f");
-            ImGui::SliderInt("wave count", &s.waves.count, 1, kMaxWaves);
-            ImGui::SliderFloat("direction spread", &s.waves.spread, 0.0f, 90.0f, "%.0f deg");
-        }
-        int seed = int(s.waves.seed);
-        if (ImGui::InputInt("seed", &seed)) s.waves.seed = unsigned(std::max(seed, 0));
-        ImGui::SliderFloat("time scale", &s.timeScale, 0.0f, 3.0f, "%.2f");
-        ImGui::Checkbox("pause (P)", &s.paused);
-
-        ImGui::SeparatorText("Water");
-        ImGui::ColorEdit3("deep color", &s.deepColor.x, ImGuiColorEditFlags_Float);
-        ImGui::ColorEdit3("scatter color", &s.scatterColor.x, ImGuiColorEditFlags_Float);
-        ImGui::SliderFloat("sun glint", &s.specular, 0.0f, 3.0f, "%.2f");
-        ImGui::SliderFloat("shininess", &s.shininess, 50.0f, 3000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
-        ImGui::SliderFloat("foam", &s.foam, 0.0f, 1.5f, "%.2f");
-        ImGui::SliderFloat("foam threshold", &s.foamThreshold, 0.0f, 1.2f, "%.2f");
-        ImGui::SliderFloat("ripples", &s.ripples, 0.0f, 2.0f, "%.2f");
-
-        ImGui::SeparatorText("Sky");
-        ImGui::SliderFloat("time of day", &s.timeOfDay, 0.0f, 24.0f, "%.2f h");
-        ImGui::Checkbox("day / night cycle", &s.dayCycle);
-        if (s.dayCycle) ImGui::SliderFloat("cycle speed", &s.cycleSpeed, 0.05f, 3.0f, "%.2f h/s");
-        ImGui::SliderFloat("sun azimuth", &s.sunAzimuth, 0.0f, 360.0f, "%.0f deg");
-        ImGui::SliderFloat("clouds", &s.clouds, 0.0f, 1.0f, "%.2f");
-        ImGui::SliderFloat("cloud drift", &s.cloudSpeed, 0.0f, 5.0f, "%.1f");
-        ImGui::SliderFloat("fog", &s.fog, 0.0f, 0.0015f, "%.5f");
-        ImGui::SliderFloat("exposure", &s.exposure, 0.2f, 3.0f, "%.2f");
-
-        ImGui::SeparatorText("Scene");
-        ImGui::Checkbox("buoys", &s.buoys);
-        if (s.buoys) {
-            ImGui::SameLine();
-            ImGui::SetNextItemWidth(-1);
-            if (ImGui::SliderInt("##buoycount", &s.buoyCount, 1, 16))
-                buoys.scatter(s.buoyCount, glm::vec2(0.0f), 3);
-        }
-        ImGui::Combo("ocean grid", &s.gridRes, kGridNames, 3);
-        const char* views[] = {"shaded", "normals", "fresnel", "foam mask"};
-        ImGui::Combo("view", &s.view, views, 4);
-        ImGui::Checkbox("wireframe (F)", &s.wireframe);
-        ImGui::SameLine();
-        if (ImGui::Checkbox("vsync", &s.vsync)) glfwSwapInterval(s.vsync ? 1 : 0);
-
-        ImGui::SeparatorText("Camera");
-        ImGui::SliderFloat("fly speed", &cam.speed, 2.0f, 120.0f, "%.0f m/s");
-        ImGui::SliderFloat("fov", &cam.fov, 30.0f, 100.0f, "%.0f deg");
-        ImGui::TextDisabled("pos %.1f, %.1f, %.1f", cam.pos.x, cam.pos.y, cam.pos.z);
-        if (ImGui::Button("reset camera (R)")) resetCamera();
-        ImGui::SameLine();
-        if (ImGui::Button("screenshot (F12)")) wantScreenshot = true;
-
-        ImGui::SeparatorText("Controls");
-        ImGui::TextDisabled("hold right mouse  look around");
-        ImGui::TextDisabled("W A S D  move     Q / E  down / up");
-        ImGui::TextDisabled("shift  faster     1 2 3  wave model");
-        ImGui::TextDisabled("H  hide panel     F5  reload shaders");
-
-        ImGui::PopItemWidth();
+        ImGui::Separator();
+        ImGui::Text("Right mouse + WASD to fly, Q/E down/up");
         ImGui::End();
-    }
-
-    void drawOverlay()
-    {
-        ImDrawList* dl = ImGui::GetForegroundDrawList();
-        ImVec2 size = ImGui::GetIO().DisplaySize;
-        int hh = int(s.timeOfDay);
-        int mm = int((s.timeOfDay - hh) * 60.0f);
-        const char* models[] = {"sine", "gerstner", "fft"};
-        char buf[128];
-        std::snprintf(buf, sizeof(buf), "%02d:%02d   %s   %.0f fps", hh, mm, models[s.model], fps);
-        ImVec2 ts = ImGui::CalcTextSize(buf);
-        ImVec2 p(size.x - ts.x - 16, 12);
-        dl->AddText(ImVec2(p.x + 1, p.y + 1), IM_COL32(0, 0, 0, 140), buf);
-        dl->AddText(p, IM_COL32(230, 230, 225, 220), buf);
-        if (glfwGetTime() < statusUntil) {
-            ImVec2 q(size.x - ImGui::CalcTextSize(status.c_str()).x - 16, 32);
-            dl->AddText(ImVec2(q.x + 1, q.y + 1), IM_COL32(0, 0, 0, 140), status.c_str());
-            dl->AddText(q, IM_COL32(227, 163, 79, 255), status.c_str());
-        }
     }
 
     void saveScreenshot(const std::string& path, int w, int h)
@@ -670,7 +510,7 @@ struct App {
         ImGui::CreateContext();
         ImGuiIO& io = ImGui::GetIO();
         io.IniFilename = nullptr;
-        setupStyle(io);
+        ImGui::StyleColorsDark();
         ImGui_ImplGlfw_InitForOpenGL(window, true);  // chains the callbacks above
         ImGui_ImplOpenGL3_Init("#version 410 core");
 
@@ -697,8 +537,6 @@ struct App {
 
             frameMs = dt * 1000.0f;
             fps = fps <= 0.0f ? 1.0f / std::max(dt, 1e-4f) : fps * 0.95f + 0.05f / std::max(dt, 1e-4f);
-            frameHistory[frameHistoryPos] = frameMs;
-            frameHistoryPos = (frameHistoryPos + 1) % 120;
 
             if (!s.paused) simTime += dt * s.timeScale;
             cloudTime += dt * s.cloudSpeed;
@@ -719,7 +557,6 @@ struct App {
             if (fbw > 0 && fbh > 0) render(fbw, fbh);
 
             if (s.showUI) drawUI();
-            if (s.showUI || !capturing) drawOverlay();
             ImGui::Render();
             ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
