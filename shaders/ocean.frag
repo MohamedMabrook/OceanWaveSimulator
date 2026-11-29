@@ -132,5 +132,6 @@ void main()
     else if (uView == 2) { fragColor = vec4(vec3(F), 1.0); return; }
     else if (uView == 3) { fragColor = vec4(vec3(clamp(foam, 0.0, 1.0)), 1.0); return; }
 
-    fragColor = vec4(toDisplay(color * uExposure), 1.0);
+    // linear HDR; the film pass (film.frag) exposes and tone maps it
+    fragColor = vec4(color * uExposure, 1.0);
 }

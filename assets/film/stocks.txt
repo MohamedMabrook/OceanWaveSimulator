@@ -1,0 +1,6 @@
+kodak_portra_400|Kodak Portra 400
+kodak_ektar_100|Kodak Ektar 100
+kodak_gold_200|Kodak Gold 200
+fujifilm_pro_400h|Fujifilm Pro 400H
+kodak_vision3_250d|Kodak Vision3 250D
+kodak_vision3_500t|Kodak Vision3 500T

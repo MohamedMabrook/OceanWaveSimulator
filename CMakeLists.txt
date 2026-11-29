@@ -60,12 +60,14 @@ add_executable(OceanSim
     src/Waves.cpp
     src/FFTOcean.cpp
     src/Sky.cpp
-    src/Buoys.cpp)
+    src/Buoys.cpp
+    src/Film.cpp)
 
 target_include_directories(OceanSim PRIVATE src external/stb ${glm_SOURCE_DIR})
 target_link_libraries(OceanSim PRIVATE glad glfw imgui Threads::Threads ${CMAKE_DL_LIBS})
 target_compile_definitions(OceanSim PRIVATE
     OCEAN_SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders"
+    OCEAN_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets"
     GLM_ENABLE_EXPERIMENTAL)
 
 if(MSVC)
@@ -77,7 +79,9 @@ else()
     target_compile_options(OceanSim PRIVATE -Wall -Wno-unused-parameter)
 endif()
 
-# Copy shaders next to the executable so the build folder can be zipped and run anywhere
+# Copy shaders and film data next to the executable so the build folder can be zipped and run anywhere
 add_custom_command(TARGET OceanSim POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/shaders $<TARGET_FILE_DIR:OceanSim>/shaders)
+            ${CMAKE_SOURCE_DIR}/shaders $<TARGET_FILE_DIR:OceanSim>/shaders
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:OceanSim>/assets)

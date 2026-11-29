@@ -44,5 +44,5 @@ void main()
     float fd = dist * uFogDensity;
     color = mix(color, fogColor, 1.0 - exp(-fd * fd));
 
-    fragColor = vec4(toDisplay(color * uExposure), 1.0);
+    fragColor = vec4(color * uExposure, 1.0);  // linear HDR, see film.frag
 }

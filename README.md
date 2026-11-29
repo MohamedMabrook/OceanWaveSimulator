@@ -6,7 +6,10 @@ Poojith Sureshkumar, Anh Huy Dao, Mohamed Ibrahim
 A real-time ocean in C++ / OpenGL 4.1. Three wave models (sine sum, Gerstner,
 FFT/Tessendorf), Fresnel water shading with sky reflections and sun glint, a
 procedural cube-map sky with a day/night cycle, foam, horizon fog and floating
-buoys. The main settings can be changed live from the Controls window.
+buoys. The image is "shot on film": a film camera pass adds exposure, halation,
+grain and the colour response of real film stocks simulated by
+[spektrafilm](https://github.com/andreavolpato/spektrafilm). The main settings
+can be changed live from the Controls window.
 
 ![sunset](docs/02_gerstner_sunset.png)
 
@@ -52,7 +55,7 @@ cmake --build build -j
 ./build/OceanSim
 ```
 
-The shaders are copied next to the executable after every build, so the
+The shaders and `assets/` are copied next to the executable after every build, so the
 `build/Release` (or `build`) folder can be moved anywhere and still run. If the
 program says it cannot find shaders, run it from the project root.
 
@@ -76,7 +79,59 @@ program says it cannot find shaders, run it from the project root.
 
 The Controls window has the wave type, wave height, wind speed and direction,
 steepness / choppiness, number of waves, wave speed, time of day, day/night
-cycle, foam, fog, buoys and wireframe.
+cycle, foam, fog, buoys and wireframe, plus the Camera section below.
+
+## Film camera
+
+The scene is rendered in linear HDR and then developed like a frame of film,
+in the same order spektrafilm's camera stage uses:
+
+1. **Exposure**: auto exposure (scene average to 18% grey) plus an EV
+   compensation slider.
+2. **Halation**: light that goes through the emulsion, bounces off the film
+   base and comes back as a red-orange glow around highlights. Three bounces
+   are added as Gaussian blurs of width 65 µm, 65·√2 µm and 65·√3 µm with
+   spektrafilm's default per-layer strengths (red 0.05, green 0.015, blue 0).
+3. **Grain**: for each layer, the stock's characteristic curve gives the film
+   density at that exposure; the number of developed silver grains per pixel is
+   binomial, which sets the density noise. That noise is turned back into
+   exposure through the slope of the curve.
+4. **Colour**: spektrafilm's negative → print → scan simulation for the chosen
+   stock, baked into a 33³ 3D LUT (ACEScct in, sRGB out).
+
+The **Format** setting (Super 16, 35mm, 65mm, 6x7) sets how many microns one
+screen pixel covers, so smaller formats get bigger halation and coarser grain,
+as with real film.
+
+| Stock | Print |
+|---|---|
+| Kodak Portra 400 | Kodak Portra Endura |
+| Kodak Ektar 100 | Kodak Portra Endura |
+| Kodak Gold 200 | Kodak Portra Endura |
+| Fujifilm Pro 400H | Fujifilm Crystal Archive Type II |
+| Kodak Vision3 250D | Kodak 2383 |
+| Kodak Vision3 500T | Kodak 2383 |
+
+Untick **Film (spektrafilm)** to compare against a plain ACES tone map.
+
+| Film off | Portra 400, 35mm | Vision3 500T, Super 16 |
+|---|---|---|
+| ![](docs/13_film_off.png) | ![](docs/14_film_portra400_35mm.png) | ![](docs/15_film_vision3_500t_super16.png) |
+
+### Rebuilding the film data (optional)
+
+The baked files are already in `assets/film/`. To regenerate them or add
+stocks, install spektrafilm (needs Python 3.13) and run the bake script from
+the project root:
+
+```
+pip install git+https://github.com/andreavolpato/spektrafilm
+python tools/bake_film.py
+```
+
+Edit the `STOCKS` list in `tools/bake_film.py` to choose stocks. Each stock
+folder gets `lut.cube`, `curve.txt` (density curves from the stock profile),
+spektrafilm's `README.md` and `LICENSE.txt`.
 
 ## Command-line options
 
@@ -87,6 +142,8 @@ OceanSim --capture out.png [--frames 30] [--time 5] [--tod 17.5]
          [--mode sine|gerstner|fft] [--preset calm|moderate|storm]
          [--cam x y z yaw pitch] [--view 0-3] [--wire] [--hide-ui]
          [--size 1600 900]
+         [--stock kodak_portra_400] [--format 0-3] [--ev 0.5]
+         [--nofilm] [--nohalation] [--nograin]
 ```
 
 `--capture` renders a fixed number of frames with a fixed time step, saves the
@@ -102,6 +159,7 @@ src/
   FFTOcean.*      Phillips spectrum, CPU inverse FFT, displacement textures
   Sky.*           sun/moon position, procedural cube-map sky, background pass
   Buoys.*         lathe-built buoy mesh and buoyancy following the waves
+  Film.*          HDR target, halation blurs, grain noise, film LUT loading
   Shader.*        GLSL loader with #include support and hot reload
   Camera.h        free-look camera
 shaders/
@@ -110,7 +168,21 @@ shaders/
   sky_gen.frag    sky model rendered into the cube map
   skybox.frag     background pass
   buoy.vert/frag  buoy shading
+  film.frag       exposure, halation, grain and film LUT
+  blur.frag       separable Gaussian blur (halation bounces)
   common.glsl     tone mapping and noise
+assets/film/      film-stock LUTs and density curves baked from spektrafilm
+tools/            bake_film.py, regenerates assets/film
 external/         glad (OpenGL 4.1 core loader), stb_image_write
 docs/             screenshots used in the report
 ```
+
+## Credits
+
+- Film simulation: **spektrafilm** by Andrea Volpato,
+  <https://github.com/andreavolpato/spektrafilm>. The film-stock LUTs and
+  density curves in `assets/film/` are generated with spektrafilm and are
+  licensed under **CC BY-SA 4.0** (see `assets/film/*/LICENSE.txt`). They are
+  unmodified bakes; only the file names were changed. The halation and grain
+  shaders follow spektrafilm's published models and default parameters.
+- GLFW, GLM, Dear ImGui, GLAD and stb_image_write under their own licences.

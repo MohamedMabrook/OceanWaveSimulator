@@ -16,5 +16,5 @@ void main()
     vec4 far = uInvViewProj * vec4(vUV * 2.0 - 1.0, 1.0, 1.0);
     vec3 dir = normalize(far.xyz / far.w - uCamPos);
     vec3 col = texture(uSky, dir).rgb;
-    fragColor = vec4(toDisplay(col * uExposure), 1.0);
+    fragColor = vec4(col * uExposure, 1.0);  // linear HDR, see film.frag
 }

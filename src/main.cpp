@@ -20,6 +20,7 @@
 #include "Buoys.h"
 #include "Camera.h"
 #include "FFTOcean.h"
+#include "Film.h"
 #include "OceanGrid.h"
 #include "Shader.h"
 #include "Sky.h"
@@ -84,6 +85,8 @@ struct Settings {
     int view = 0;
     bool vsync = true;
     bool showUI = true;
+
+    FilmSettings film;
 };
 
 const int kFftSizes[] = {64, 128, 256};
@@ -119,6 +122,7 @@ struct Options {
     glm::vec3 camPos{0.0f};
     float camYaw = 0, camPitch = 0;
     int width = 1600, height = 900;
+    std::string stock;
 };
 
 void parseArgs(int argc, char** argv, Settings& s, Options& o)
@@ -140,6 +144,12 @@ void parseArgs(int argc, char** argv, Settings& s, Options& o)
             applyPreset(s, p == "calm" ? 0 : p == "storm" ? 2 : 1);
         } else if (a == "--view") s.view = std::atoi(next());
         else if (a == "--wire") s.wireframe = true;
+        else if (a == "--nofilm") s.film.enabled = false;
+        else if (a == "--stock") o.stock = next();
+        else if (a == "--format") s.film.format = std::atoi(next());
+        else if (a == "--ev") s.film.exposureEV = float(std::atof(next()));
+        else if (a == "--nohalation") s.film.halation = false;
+        else if (a == "--nograin") s.film.grain = false;
         else if (a == "--cam") {
             o.customCam = true;
             o.camPos.x = float(std::atof(next()));
@@ -166,6 +176,7 @@ struct App {
     Sky sky;
     Buoys buoys;
     Shader ocean;
+    FilmPass film;
     SkyState skyState;
 
     double simTime = 0.0;
@@ -228,6 +239,7 @@ struct App {
         bool ok = ocean.reload();
         ok = sky.reloadShaders() && ok;
         ok = buoys.reloadShader() && ok;
+        ok = film.reloadShaders() && ok;
         return ok;
     }
 
@@ -350,6 +362,28 @@ struct App {
         ImGui::Checkbox("Wireframe", &s.wireframe);
 
         ImGui::Separator();
+        ImGui::Text("Camera");
+        ImGui::Checkbox("Film (spektrafilm)", &s.film.enabled);
+        if (s.film.enabled && film.stockCount() > 0) {
+            ImGui::Combo("Film stock", &s.film.stock,
+                         [](void* p, int i) { return static_cast<FilmPass*>(p)->stockLabel(i); },
+                         &film, film.stockCount());
+            const char* formats[8];
+            for (int i = 0; i < kFilmFormatCount; ++i) formats[i] = kFilmFormats[i].name;
+            ImGui::Combo("Format", &s.film.format, formats, kFilmFormatCount);
+        }
+        ImGui::Checkbox("Auto exposure", &s.film.autoExposure);
+        ImGui::SliderFloat("Exposure (EV)", &s.film.exposureEV, -4.0f, 4.0f);
+        if (s.film.enabled) {
+            ImGui::Checkbox("Halation", &s.film.halation);
+            ImGui::SameLine();
+            ImGui::SliderFloat("##halation", &s.film.halationAmount, 0.0f, 5.0f);
+            ImGui::Checkbox("Grain", &s.film.grain);
+            ImGui::SameLine(0, 22);
+            ImGui::SliderFloat("##grain", &s.film.grainAmount, 0.0f, 3.0f);
+        }
+
+        ImGui::Separator();
         ImGui::Text("Right mouse + WASD to fly, Q/E down/up");
         ImGui::End();
     }
@@ -382,9 +416,8 @@ struct App {
         skyState.cloudTime = float(cloudTime);
         sky.render(skyState);
 
-        glViewport(0, 0, fbw, fbh);
-        glClearColor(0, 0, 0, 1);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // the scene is rendered in linear HDR and then "shot on film"
+        film.beginScene(fbw, fbh);
         glEnable(GL_DEPTH_TEST);
         glDisable(GL_CULL_FACE);
 
@@ -454,6 +487,10 @@ struct App {
         if (s.wireframe) glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
         if (s.view == 0) sky.drawBackground(glm::inverse(viewProj), cam.pos, exposure);
+
+        film.endScene();
+        int mode = (s.view != 0) ? 2 : (s.film.enabled ? 0 : 1);
+        film.present(s.film, mode, frameCount);
     }
 
     int run(int argc, char** argv)
@@ -470,6 +507,13 @@ struct App {
                 break;
             }
         }
+        std::string filmDir = "assets/film";
+        for (const fs::path& cand : {exeDir / "assets" / "film", fs::path(OCEAN_ASSET_DIR) / "film"}) {
+            if (fs::exists(cand / "stocks.txt")) {
+                filmDir = cand.string();
+                break;
+            }
+        }
 
         if (!glfwInit()) {
             std::fprintf(stderr, "glfwInit failed\n");
@@ -479,7 +523,6 @@ struct App {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
         glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        glfwWindowHint(GLFW_SAMPLES, 4);
         window = glfwCreateWindow(opt.width, opt.height, "Ocean Wave Simulator", nullptr, nullptr);
         if (!window) {
             std::fprintf(stderr, "could not create an OpenGL 4.1 window\n");
@@ -518,6 +561,8 @@ struct App {
         bool ok = ocean.load("ocean.vert", "ocean.frag");
         ok = sky.init(512) && ok;
         ok = buoys.init() && ok;
+        ok = film.init(filmDir) && ok;
+        if (!opt.stock.empty() && film.findStock(opt.stock) >= 0) s.film.stock = film.findStock(opt.stock);
         if (!ok) {
             std::fprintf(stderr, "shader setup failed (looked in %s)\n", g_shaderDir.c_str());
             return 1;
